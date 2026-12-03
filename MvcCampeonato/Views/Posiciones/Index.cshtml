@@ -1,0 +1,75 @@
+@model PosicionesVm
+@{ ViewData["Title"] = "Posiciones"; }
+
+<h2 class="mb-3">Tabla de posiciones</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <select name="idCampeonato" class="form-select" onchange="var f=this.form; if (f.numeroFecha) f.numeroFecha.value=''; f.submit();">
+            <option value="">-- Selecciona un campeonato --</option>
+            @foreach (var c in Model.Campeonatos)
+            {
+                <option value="@c.IdCampeonato" selected="@(Model.IdCampeonato == c.IdCampeonato)">@c.Nombre (@c.Anio)</option>
+            }
+        </select>
+    </div>
+    @if (Model.IdCampeonato.HasValue)
+    {
+        <div class="col-md-4">
+            <select name="numeroFecha" class="form-select" onchange="this.form.submit()">
+                <option value="">Actual (todas las fechas jugadas)</option>
+                @foreach (var f in Model.Fechas)
+                {
+                    <option value="@f.NumeroFecha" selected="@(Model.NumeroFecha == f.NumeroFecha)">Hasta la fecha @f.NumeroFecha</option>
+                }
+            </select>
+        </div>
+    }
+</form>
+
+@if (Model.IdCampeonato.HasValue)
+{
+    <table class="table table-striped align-middle text-center">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th class="text-start">Equipo</th>
+                <th>PJ</th>
+                <th>PG</th>
+                <th>PE</th>
+                <th>PP</th>
+                <th>GF</th>
+                <th>GC</th>
+                <th>DG</th>
+                <th>Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Posiciones)
+            {
+                <tr>
+                    <td>@p.Posicion</td>
+                    <td class="text-start">
+                        @if (!string.IsNullOrWhiteSpace(p.Escudo))
+                        {
+                            <img src="@p.Escudo" alt="" class="me-1" style="height:28px;width:28px;object-fit:contain" onerror="this.style.display='none'" />
+                        }
+                        @p.Equipo
+                    </td>
+                    <td>@p.Pj</td>
+                    <td>@p.Pg</td>
+                    <td>@p.Pe</td>
+                    <td>@p.Pp</td>
+                    <td>@p.Gf</td>
+                    <td>@p.Gc</td>
+                    <td>@p.Dg</td>
+                    <td><strong>@p.Pts</strong></td>
+                </tr>
+            }
+            @if (Model.Posiciones.Count == 0)
+            {
+                <tr><td colspan="10" class="text-center text-muted">No hay posiciones para este campeonato.</td></tr>
+            }
+        </tbody>
+    </table>
+}

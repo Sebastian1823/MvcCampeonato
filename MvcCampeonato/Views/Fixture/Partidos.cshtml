@@ -1,0 +1,54 @@
+@model List<PartidoDto>
+@{
+    var numero = Model.FirstOrDefault()?.NumeroFecha;
+    ViewData["Title"] = numero.HasValue ? $"Fecha {numero}" : "Partidos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@ViewData["Title"]</h2>
+    <a class="btn btn-secondary" asp-action="Index" asp-route-idCampeonato="@ViewData["IdCampeonato"]">Volver al fixture</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Fecha y hora</th>
+            <th class="text-end">Local</th>
+            <th class="text-center">Marcador</th>
+            <th>Visitante</th>
+            <th>Estadio</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var p in Model)
+        {
+            <tr>
+                <td>@p.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                <td class="text-end">
+                    @p.EquipoLocal
+                    @if (!string.IsNullOrWhiteSpace(p.EscudoLocal))
+                    {
+                        <img src="@p.EscudoLocal" alt="" class="ms-1" style="height:28px;width:28px;object-fit:contain" onerror="this.style.display='none'" />
+                    }
+                </td>
+                <td class="text-center">
+                    @(p.GolesLocal.HasValue && p.GolesVisitante.HasValue ? $"{p.GolesLocal} - {p.GolesVisitante}" : "vs")
+                </td>
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(p.EscudoVisitante))
+                    {
+                        <img src="@p.EscudoVisitante" alt="" class="me-1" style="height:28px;width:28px;object-fit:contain" onerror="this.style.display='none'" />
+                    }
+                    @p.EquipoVisitante
+                </td>
+                <td>@p.Estadio</td>
+                <td>@p.Estado</td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">Esta fecha no tiene partidos.</td></tr>
+        }
+    </tbody>
+</table>

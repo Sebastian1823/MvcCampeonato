@@ -1,0 +1,55 @@
+@model FixtureIndexVm
+@{ ViewData["Title"] = "Fixture"; }
+
+<h2 class="mb-3">Fixture</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-6">
+        <select name="idCampeonato" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Selecciona un campeonato --</option>
+            @foreach (var c in Model.Campeonatos)
+            {
+                <option value="@c.IdCampeonato" selected="@(Model.IdCampeonato == c.IdCampeonato)">@c.Nombre (@c.Anio)</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.IdCampeonato.HasValue)
+{
+    if (Model.Fechas.Count == 0)
+    {
+        <div class="alert alert-info">Este campeonato todavía no tiene fixture.</div>
+        <form asp-action="Generar" method="post" onsubmit="return confirm('¿Generar el fixture de este campeonato?');">
+            <input type="hidden" name="idCampeonato" value="@Model.IdCampeonato" />
+            <button class="btn btn-success">Generar fixture</button>
+        </form>
+    }
+    else
+    {
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Fecha N°</th>
+                    <th>Fecha programada</th>
+                    <th>Partidos</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.Fechas)
+                {
+                    <tr>
+                        <td>@f.NumeroFecha</td>
+                        <td>@f.FechaProgramada.ToString("dd/MM/yyyy")</td>
+                        <td>@f.TotalPartidos</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Partidos"
+                               asp-route-idFecha="@f.IdFecha" asp-route-idCampeonato="@Model.IdCampeonato">Ver partidos</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+}

@@ -1,0 +1,91 @@
+@model ResultadosVm
+@{
+    ViewData["Title"] = "Resultados";
+    var esAdmin = User.IsInRole("Administrador");
+}
+
+<h2 class="mb-3">Resultados</h2>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <select name="idCampeonato" class="form-select" onchange="var f=this.form; if (f.idFecha) f.idFecha.value=''; f.submit();">
+            <option value="">-- Selecciona un campeonato --</option>
+            @foreach (var c in Model.Campeonatos)
+            {
+                <option value="@c.IdCampeonato" selected="@(Model.IdCampeonato == c.IdCampeonato)">@c.Nombre (@c.Anio)</option>
+            }
+        </select>
+    </div>
+    @if (Model.IdCampeonato.HasValue)
+    {
+        <div class="col-md-4">
+            <select name="idFecha" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Selecciona una fecha --</option>
+                @foreach (var f in Model.Fechas)
+                {
+                    <option value="@f.IdFecha" selected="@(Model.IdFecha == f.IdFecha)">Fecha @f.NumeroFecha - @f.FechaProgramada.ToString("dd/MM/yyyy")</option>
+                }
+            </select>
+        </div>
+    }
+</form>
+
+@if (Model.IdFecha.HasValue)
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th class="text-end">Local</th>
+                <th class="text-center">Marcador</th>
+                <th>Visitante</th>
+                <th>Estado</th>
+                @if (esAdmin)
+                {
+                    <th>Registrar resultado</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Partidos)
+            {
+                <tr>
+                    <td>@p.FechaHora.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">
+                        @p.EquipoLocal
+                        @if (!string.IsNullOrWhiteSpace(p.EscudoLocal))
+                        {
+                            <img src="@p.EscudoLocal" alt="" class="ms-1" style="height:28px;width:28px;object-fit:contain" onerror="this.style.display='none'" />
+                        }
+                    </td>
+                    <td class="text-center"><strong>@(p.GolesLocal.HasValue && p.GolesVisitante.HasValue ? $"{p.GolesLocal} - {p.GolesVisitante}" : "vs")</strong></td>
+                    <td>
+                        @if (!string.IsNullOrWhiteSpace(p.EscudoVisitante))
+                        {
+                            <img src="@p.EscudoVisitante" alt="" class="me-1" style="height:28px;width:28px;object-fit:contain" onerror="this.style.display='none'" />
+                        }
+                        @p.EquipoVisitante
+                    </td>
+                    <td>@p.Estado</td>
+                    @if (esAdmin)
+                    {
+                        <td>
+                            <form asp-action="Guardar" method="post" class="d-flex gap-1">
+                                <input type="hidden" name="idPartido" value="@p.IdPartido" />
+                                <input type="hidden" name="idCampeonato" value="@Model.IdCampeonato" />
+                                <input type="hidden" name="idFecha" value="@Model.IdFecha" />
+                                <input type="number" name="golesLocal" min="0" value="@p.GolesLocal" class="form-control form-control-sm" style="width:70px" required />
+                                <input type="number" name="golesVisitante" min="0" value="@p.GolesVisitante" class="form-control form-control-sm" style="width:70px" required />
+                                <button class="btn btn-sm btn-primary">Guardar</button>
+                            </form>
+                        </td>
+                    }
+                </tr>
+            }
+            @if (Model.Partidos.Count == 0)
+            {
+                <tr><td colspan="6" class="text-center text-muted">Esta fecha no tiene partidos.</td></tr>
+            }
+        </tbody>
+    </table>
+}

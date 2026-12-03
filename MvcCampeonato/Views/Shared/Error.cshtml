@@ -1,0 +1,10 @@
+﻿@model MvcCampeonato.Models.ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<h2 class="text-danger">Ocurrió un error.</h2>
+@if (Model.ShowRequestId)
+{
+    <p><code>@Model.RequestId</code></p>
+}

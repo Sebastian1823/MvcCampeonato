@@ -1,0 +1,35 @@
+@model List<CampeonatoDto>
+@{ ViewData["Title"] = "Campeonatos"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Campeonatos</h2>
+    <a class="btn btn-primary" asp-action="Create">Nuevo campeonato</a>
+</div>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Año</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Nombre</td>
+                <td>@c.Anio</td>
+                <td>@c.FechaInicio.ToString("dd/MM/yyyy")</td>
+                <td>@c.FechaFin.ToString("dd/MM/yyyy")</td>
+                <td><span class="badge bg-primary">@c.Estado</span></td>
+            </tr>
+        }
+        @if (Model.Count == 0)
+        {
+            <tr><td colspan="5" class="text-center text-muted">No hay campeonatos registrados.</td></tr>
+        }
+    </tbody>
+</table>
